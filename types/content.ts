@@ -7,7 +7,7 @@ export type EventListing = {
   address?: string;
   type: "event" | "workshop" | "show" | "production";
   description: string;
-  ticketStatus: "available" | "soon" | "sold-out";
+  ticketStatus: "available" | "soon" | "sold-out" | "ended";
   ticketUrl?: string;
 };
 

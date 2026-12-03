@@ -13,6 +13,10 @@ export interface TicketProvider {
 
 class StaticTicketProvider implements TicketProvider {
   getAction(event: EventListing): TicketAction {
+    if (event.ticketStatus === "ended") {
+      return { label: "האירוע הסתיים", href: "/events#event-stops", enabled: false };
+    }
+
     if (event.ticketStatus === "sold-out") {
       return { label: siteCopy.shared.ticketActions.soldOut, href: "/contact?topic=waitlist", enabled: false };
     }

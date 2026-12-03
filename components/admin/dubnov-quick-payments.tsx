@@ -27,7 +27,7 @@ export function DubnovQuickPayments({ purchases, onViewRegistration }: { purchas
     <h2 className="text-3xl font-black">דובנוב — תשלומים מהירים</h2>
     <label className="mt-5 grid max-w-xs gap-2 font-bold">חודש למעקב<input type="month" value={month} onChange={e => { setMonth(e.target.value); setSelected(null); }} className="min-h-12 rounded-xl border border-white/20 bg-black px-4" /></label>
     <p className="mt-4 text-sm leading-7 text-zinc-400">התשלומים מקושרים לטופס המקורי ומופיעים גם בלוח המכירות הכללי. עדכון בריאות מכיל מידע רגיש ומוצג למנהלים בלבד.</p>
-    <div className="mt-5 overflow-x-auto"><table className="w-full text-right text-sm"><thead><tr>{["ילד/ה", "חודש", "אימונים", "סכום", "מצב", "עסקה / קבלה", "טופס ועדכון בריאות"].map(h => <th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>
+    <div className="mt-5 overflow-x-auto"><table aria-label="תשלומים על אימונים בודדים בדובנוב" className="w-full text-right text-sm"><thead><tr>{["ילד/ה", "חודש", "אימונים", "סכום", "מצב", "עסקה / קבלה", "טופס ועדכון בריאות"].map(h => <th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>
       {payments.map(r => <tr key={r.checkoutReference} className="border-t border-white/10">
         <td className="p-3">{r.fullName}</td><td className="p-3">{quickPaymentMonthLabel(r.classMonth || "")}</td><td className="p-3">{r.sessionCount}</td><td className="p-3">{r.unitPrice} ₪ × {r.sessionCount} = {r.price} ₪</td>
         <td className="p-3">{r.status === "paid" && r.paymentMatchMethod === "grow-api-process" ? "שולם" : r.status === "failed" ? "נכשל" : r.status === "cancelled" ? "בוטל" : "ממתין"}</td>

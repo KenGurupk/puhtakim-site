@@ -49,6 +49,7 @@ test("price validation uses the server tariff and rejects invalid quantities or 
 test("sandbox configuration cannot reach a live payment page or production callbacks", () => {
   const config = { GROW_QUICK_PAYMENT_ENABLED: "true", GROW_API_ORIGIN: "https://sandboxapi.grow.link", GROW_PAYMENT_MODE: "sandbox", GROW_CALLBACK_ORIGIN: "https://quick-payment-tests.example.test", GROW_USER_ID: "fixture-user", GROW_PAGE_CODE: "fixture-page", GROW_VAT_TYPE: "3" };
   expect(parseGrowQuickPaymentConfig(config)?.mode).toBe("sandbox");
+  expect(parseGrowQuickPaymentConfig({ ...config, VERCEL_ENV: "preview", GROW_PAYMENT_MODE: "live", GROW_API_ORIGIN: "https://secure.meshulam.co.il" })).toBeNull();
   for (const override of [
     { GROW_QUICK_PAYMENT_ENABLED: "false" }, { GROW_PAYMENT_MODE: "" },
     { GROW_API_ORIGIN: "https://pay.grow.link" }, { GROW_CALLBACK_ORIGIN: "https://pushtakim.co.il" },
@@ -73,7 +74,9 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   expect((await request.post("/api/classes/dubnov-kids/quick-payment", { data: { ...validInput(), guardianPhone: "0509999999" } })).status()).toBe(400);
   const incomplete = await request.post("/api/classes/dubnov-kids/checkout", { data: { ...registration, fullName: "ילד ללא שאלון", compliance: { ...registration.compliance, healthAnswers: {} } } });
   expect(incomplete.ok()).toBeTruthy();
-  expect((await request.post("/api/classes/dubnov-kids/quick-payment", { data: { ...validInput(), childName: "ילד ללא שאלון" } })).status()).toBe(400);
+  const incompleteLookup = await request.post("/api/classes/dubnov-kids/quick-payment", { data: { ...validInput(), childName: "ילד ללא שאלון" } });
+  expect(incompleteLookup.status()).toBe(400);
+  expect((await incompleteLookup.json()).code).toBe("registration_required");
 
   const capturedResponses: Array<{ body: Record<string, unknown>; input: Record<string, unknown> }> = [];
   // Capture the actual server response before the browser leaves this origin.
@@ -88,8 +91,14 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
     const providerProcess = await (await request.get(fixture + "/__test__/process/" + id)).json();
     await route.fulfill({ contentType: "text/html", body: "<title>Fixture hosted payment</title><main>" + providerProcess.form.sum + " ILS</main>" });
   });
-  await page.goto("/classes/dubnov-kids/quick-payment?month=2026-10&sessions=3");
-  await expect(page.getByRole("heading", { name: "תשלום מהיר למתאמנים קיימים" })).toBeVisible();
+  await page.goto("/classes/dubnov-kids");
+  const renewalLink = page.getByRole("link", { name: /חידוש מנוי חודשי.*320/ });
+  await expect(renewalLink).toHaveAttribute("href", "/dubnov");
+  await page.getByRole("link", { name: /תשלום על אימונים בודדים.*90/ }).click();
+  await expect(page.getByRole("heading", { name: "תשלום על אימונים בודדים" })).toBeVisible();
+  await expect(page.locator("output")).toContainText("90 ₪ × 1");
+  await page.getByLabel("חודש התשלום").fill("2026-10");
+  await page.getByLabel("מספר אימונים חד־פעמיים").fill("3");
   await expect(page.locator("output")).toHaveText("90 ₪ × 3 אימונים = 270 ₪");
   expect(await page.locator("main input[type=radio], main textarea").count()).toBe(0);
   await page.getByLabel("שם הילד/ה כפי שנרשם").fill("דורון");
@@ -148,6 +157,7 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   expect(payment.status).toBe("paid");
   expect(payment.growPaymentAmount).toBe("270");
   expect(payment.paymentMatchMethod).toBe("grow-api-process");
+  expect((await (await request.get(fixture + "/__test__/process/1")).json()).acknowledged).toBe(1);
   expect(await rawRecord(request, rootReference)).toEqual(original);
 
   // Receipts must match the verified process and transaction.
@@ -201,6 +211,9 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   await expect(page.getByLabel("חודש למעקב")).toHaveValue("2026-10");
   await expect(page.getByRole("button", { name: "צפייה בטופס ובעדכון" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "דובנוב — תשלומים מהירים" })).toBeVisible();
+  const receiptRow = page.getByRole("table", { name: "תשלומים על אימונים בודדים בדובנוב" }).getByRole("row").filter({ hasText: "FIXTURE-270" });
+  await expect(receiptRow).toHaveCount(1);
+  await expect(receiptRow).toContainText("דורון");
   await expect(page.getByRole("cell").filter({ hasText: /90\s*₪\s*×\s*3\s*=\s*270\s*₪/ })).toHaveCount(2);
   await page.getByRole("button", { name: "צפייה בטופס ובעדכון" }).first().click();
   await expect(page.getByText(healthMarker, { exact: true })).toBeVisible();
@@ -208,4 +221,19 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   const renewal = await request.get("/dubnov", { maxRedirects: 0 });
   expect(renewal.status()).toBe(307);
   expect(renewal.headers().location).toBe("https://pay.grow.link/MTAzMDM2~dfda365100439cc8523c2a9657641c2b-MzkzMTgxNw");
+});
+
+test("a family without a completed registration reaches the first registration form", async ({ page, request }) => {
+  await request.post(fixture + "/__test__/reset");
+  await page.goto("/classes/dubnov-kids/quick-payment");
+  await page.getByLabel("שם הילד/ה כפי שנרשם").fill("משפחת בדיקה");
+  await page.getByLabel("תאריך לידה של הילד/ה").fill("2016-03-12");
+  await page.getByLabel("טלפון ההורה שנמסר בהרשמה").fill("0509999999");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: /לתשלום מאובטח ב־Grow/ }).click();
+  await expect(page).toHaveURL(/\/classes\/dubnov-kids#registration-required$/);
+  await expect(page.locator("#registration-required")).toBeVisible();
+  await expect(page.locator("form input[type=radio]")).toHaveCount(10);
+  await expect(page.getByRole("heading", { name: "כללי השתתפות ותשלום" })).toBeVisible();
+  expect((await (await request.get(fixture + "/__test__/process/1")).json()).processId).toBeUndefined();
 });

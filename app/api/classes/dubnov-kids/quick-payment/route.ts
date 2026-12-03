@@ -24,7 +24,12 @@ export async function POST(request: Request) {
     if (!input) return NextResponse.json({ error: "בדקו את פרטי הזיהוי, החודש, מספר האימונים ואישור הבריאות." }, { status: 400, headers });
     const records = await listSalesRecords();
     const original = findQuickPaymentRegistration(records, input);
-    if (!original) return NextResponse.json({ error: "לא נמצאה הרשמה מלאה התואמת לפרטים. בדקו את הפרטים או פנו לקן־גורו." }, { status: 400, headers });
+    if (!original) {
+      return NextResponse.json(
+        { code: "registration_required", error: "לא נמצאה הרשמה מלאה התואמת לפרטים. יש להשלים הרשמה ראשונה." },
+        { status: 400, headers }
+      );
+    }
     const registrationId = original.checkoutReference;
     const identityKey = quickPaymentIdempotencyKey(registrationId, input.idempotencyKey);
     const quote = quickPaymentQuote(original.fullName, input.month, input.sessions);

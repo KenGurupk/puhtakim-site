@@ -81,7 +81,8 @@ export const checkoutConfig = {
       name: "כרטיס ראשון לציון / Calima",
       price: 200,
       priceLabel: "200₪",
-      growUrl: "https://pay.grow.link/MTAzMDM2~d4d4ec74c912f0b39e809eb04a0ec5f4-MzY4NTI4MA",
+      growUrl: "",
+      salesClosed: true,
       selectionMode: "fixed",
       fixedEventIds: ["push-tour-calima"],
       requiredEventCount: 1,
@@ -115,7 +116,7 @@ export const checkoutConfig = {
   ] satisfies CheckoutTicket[]
 } as const;
 
-export function getCheckoutTicketByPlanId(planId: string) {
+export function getCheckoutTicketByPlanId(planId: string): CheckoutTicket | undefined {
   return checkoutConfig.tickets.find((ticket) => ticket.planId === planId);
 }
 

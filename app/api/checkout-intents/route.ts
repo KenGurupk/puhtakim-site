@@ -8,20 +8,20 @@ import { sendRegistrationNotification } from "@/lib/registration-email";
 export async function POST(request: Request) {
   const context = createRequestContext("/api/checkout-intents");
 
-  if (!getCentralStorageStatus().configured) {
-    context.log(503, { reason: "central_storage_not_configured" });
-    return NextResponse.json(
-      { error: "מערכת המכירות המרכזית עדיין לא מוגדרת. חסרים משתני סביבה של Database.", requestId: context.requestId },
-      { status: 503 }
-    );
-  }
-
   const payload = await request.json().catch(() => null);
   const validation = validateCheckoutIntentPayload(payload);
 
   if (!validation.ok) {
     context.log(400, { reason: "validation_failed" });
     return NextResponse.json({ error: validation.error, requestId: context.requestId }, { status: 400 });
+  }
+
+  if (!getCentralStorageStatus().configured) {
+    context.log(503, { reason: "central_storage_not_configured" });
+    return NextResponse.json(
+      { error: "מערכת המכירות המרכזית עדיין לא מוגדרת. חסרים משתני סביבה של Database.", requestId: context.requestId },
+      { status: 503 }
+    );
   }
 
   const now = new Date().toISOString();

@@ -2,9 +2,12 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { dubnovKidsConfig } from "@/lib/dubnov-kids";
 import { quickPaymentMaxSessions, quickPaymentMonthLabel, quickPaymentUnitPrice } from "@/lib/dubnov-quick-payment";
 
 export function QuickPaymentForm({ initialMonth, initialSessions, available }: { initialMonth: string; initialSessions: number; available: boolean }) {
+  const router = useRouter();
   const [month, setMonth] = useState(initialMonth);
   const [sessions, setSessions] = useState(String(initialSessions));
   const [healthChanged, setHealthChanged] = useState(false);
@@ -35,6 +38,12 @@ export function QuickPaymentForm({ initialMonth, initialSessions, available }: {
         body: JSON.stringify({ childName: form.get("childName"), guardianPhone: form.get("guardianPhone"), dateOfBirth: form.get("dateOfBirth"), month, sessions: count, healthStatus: healthChanged ? "changed" : "unchanged", healthUpdate: healthChanged ? form.get("healthUpdate") : "", healthConfirmed: confirmed, idempotencyKey: attempt.current })
       });
       const payload = await response.json();
+      if (response.status === 400 && payload.code === "registration_required") {
+        router.push("/classes/dubnov-kids#registration-required");
+        submitting.current = false;
+        setBusy(false);
+        return;
+      }
       if (!response.ok) throw new Error(payload.error || "לא הצלחנו לפתוח את התשלום.");
       if (payload.amount !== amount) throw new Error("הסכום השתנה. רעננו את הדף לפני התשלום.");
       sessionStorage.setItem("pushtakim:quick-payment:" + payload.checkoutReference, payload.statusAccessToken);
@@ -47,7 +56,7 @@ export function QuickPaymentForm({ initialMonth, initialSessions, available }: {
 
   return <main className="min-h-screen bg-black px-5 py-16 text-white">
     <section dir="rtl" className="mx-auto max-w-2xl rounded-3xl border border-blood/40 bg-zinc-950 p-6 sm:p-10">
-      <h1 className="text-4xl font-black leading-tight">תשלום מהיר למתאמנים קיימים</h1>
+      <h1 className="text-4xl font-black leading-tight">תשלום על אימונים בודדים</h1>
       <p className="mt-4 leading-8 text-zinc-300">חוג הילדים בדובנוב · למשפחות שכבר השלימו הרשמה, הצהרת בריאות ואישור תנאי השתתפות. משלמים על האימונים שבוחרים, בלי למלא שוב את השאלון.</p>
       {!available && <p role="status" className="mt-5 rounded-xl border border-amber-300/40 p-4 text-amber-100">התשלום המהיר עדיין אינו זמין. לפרטים: קן־גורו, 054-763-2268.</p>}
       <form onSubmit={submit} onChange={() => { if (!busy) attempt.current = null; }} className="mt-8 grid gap-5">
@@ -71,7 +80,10 @@ export function QuickPaymentForm({ initialMonth, initialSessions, available }: {
         {error && <p role="alert" className="rounded-xl border border-blood p-4 font-bold">{error}</p>}
         <button disabled={busy || !available || amount === null} className="min-h-14 rounded-2xl bg-blood px-5 py-4 text-xl font-black disabled:opacity-50">{busy ? "פותחים את Grow..." : "לתשלום מאובטח ב־Grow · " + (amount ?? "") + " ₪"}</button>
       </form>
-      <div className="mt-7 flex flex-wrap gap-5 text-sm font-bold underline"><Link href="/classes/dubnov-kids">הרשמה ראשונה</Link><Link href="/dubnov">חידוש מנוי חודשי</Link></div>
+      <div className="mt-7 flex flex-wrap gap-5 text-sm font-bold underline">
+        <Link href="/classes/dubnov-kids#first-registration">הרשמה ראשונה</Link>
+        <Link href="/dubnov" prefetch={false}>חידוש מנוי חודשי · {dubnovKidsConfig.plans.monthly.price} ₪</Link>
+      </div>
     </section>
   </main>;
 }

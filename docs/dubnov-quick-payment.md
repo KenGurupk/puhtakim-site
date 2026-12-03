@@ -1,6 +1,6 @@
 # Dubnov quick payments
 
-This adds a separate /classes/dubnov-kids/quick-payment route. The first-registration form and /dubnov monthly-renewal redirect are unchanged. This feature is disabled until the merchant's Grow Light API configuration is supplied.
+On `/classes/dubnov-kids`, existing families can choose **תשלום על אימונים בודדים** at ₪90 per session or **חידוש מנוי חודשי** at ₪320. The single-session link opens `/classes/dubnov-kids/quick-payment`. An unmatched or incomplete registration returns the family to the first-registration form with an option to correct the identifying details. The monthly link uses the existing `/dubnov` redirect.
 
 ## Merchant setup before activation
 
@@ -11,8 +11,8 @@ Configure these server-side variables in the existing Vercel project, in the int
 - GROW_CALLBACK_ORIGIN: the actual external HTTPS origin of the isolated Preview deployment receiving success, cancellation, payment and invoice callbacks. Sandbox mode rejects callbacks to pushtakim.co.il or www.pushtakim.co.il; it must not write test records into the production database.
 - GROW_USER_ID and GROW_PAGE_CODE: merchant-specific Light API identifiers issued/authorized by Grow. Do not use documentation examples or copy identifiers from a public payment-link URL.
 - GROW_VAT_TYPE: 1 for prices including VAT, or 3 for a tax-exempt merchant; confirm the business's actual invoice setting. The final customer price stays 90 ILS per session.
-- GROW_QUICK_PAYMENT_ENABLED=true only after confirming that this account's hosted payment page freezes the API-set sum and copies productData into the receipt.
-- Existing KV_REST_API_URL and KV_REST_API_TOKEN must be present.
+- For the branch Preview, set GROW_QUICK_PAYMENT_ENABLED=true with sandbox credentials and a dedicated test KV. Preview accepts sandbox mode only. Keep production activation pending until the owner reviews the hosted amount, issued receipt and payment record.
+- KV_REST_API_URL and KV_REST_API_TOKEN select the database. Use an isolated database for Preview and a synthetic initial registration there.
 - ADMIN_USERNAME and ADMIN_PASSWORD must be configured, or ADMIN_SESSION_SECRET must be set for the existing fallback password. The public source-code hash is no longer accepted as a signing secret.
 
 No credentials should be committed, pasted into a PR, included in logs, or sent to the browser.

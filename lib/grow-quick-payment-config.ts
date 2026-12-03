@@ -16,6 +16,7 @@ export function parseGrowQuickPaymentConfig(env: Record<string, string | undefin
   const pageCode = env.GROW_PAGE_CODE?.trim() || "";
   const vatType = env.GROW_VAT_TYPE?.trim() || "";
   if ((mode !== "sandbox" && mode !== "live") || !userId || !pageCode || !["1", "3"].includes(vatType)) return null;
+  if (env.VERCEL_ENV === "preview" && mode !== "sandbox") return null;
   try {
     const api = new URL(origin), callback = new URL(callbackOrigin);
     if (api.protocol !== "https:" || api.origin !== origin || !providerHost(api.hostname)) return null;

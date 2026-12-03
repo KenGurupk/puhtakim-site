@@ -5,7 +5,7 @@ import { getGrowQuickPaymentConfig } from "@/lib/grow-quick-payment";
 import { getCentralStorageStatus } from "@/lib/sales-db";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "תשלום מהיר למתאמנים קיימים בדובנוב | PushTakim", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "תשלום על אימונים בודדים בדובנוב", robots: { index: false, follow: false } };
 
 export default async function QuickPaymentPage({ searchParams }: { searchParams: Promise<{ month?: string; sessions?: string }> }) {
   const params = await searchParams;
