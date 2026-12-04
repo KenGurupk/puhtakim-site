@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { PricingFaq } from "@/components/home/pricing-faq";
 import { TicketPlanCard } from "@/components/home/ticket-plan-card";
 import { Reveal } from "@/components/motion/reveal";
 import { siteCopy } from "@/content/site-copy";
+import { getCheckoutTicketByPlanId } from "@/lib/checkout-config";
 
 const pricing = siteCopy.home.pricing;
 
@@ -15,7 +17,20 @@ type PushTourPricingProps = {
 
 export function PushTourPricing({ title, subtitle, question, valueLine, showFaq = true }: PushTourPricingProps = {}) {
   const questionText = question === undefined ? pricing.question : question;
-  const availablePlans = pricing.plans.filter((plan) => plan.id === "calima-single");
+  const availablePlans = pricing.plans.filter((plan) => {
+    const ticket = getCheckoutTicketByPlanId(plan.id);
+    return ticket && !ticket.salesClosed && ticket.growUrl;
+  });
+
+  if (!availablePlans.length) {
+    return (
+      <section id="tickets" className="scroll-mt-32 border-y border-white/10 bg-zinc-950 px-5 py-12 text-center text-white">
+        <h2 className="text-3xl font-black">האירוע הסתיים</h2>
+        <p className="mt-2">אירוע הסיום של Push Tour התקיים ב־28.8.2026 ב־Calima, ראשון לציון.</p>
+        <Link href="/events#final-event-schedule" className="mt-4 inline-block font-bold underline">לפרטי האירוע וללוח הזמנים</Link>
+      </section>
+    );
+  }
 
   return (
     <section id="tickets" className="relative isolate overflow-hidden border-b border-white/10 bg-black px-5 py-24 sm:px-8 sm:py-32 lg:py-40">
