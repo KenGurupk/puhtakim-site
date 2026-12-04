@@ -2,12 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { dubnovKidsConfig } from "@/lib/dubnov-kids";
 import { quickPaymentMaxSessions, quickPaymentMonthLabel, quickPaymentUnitPrice } from "@/lib/dubnov-quick-payment";
 
 export function QuickPaymentForm({ initialMonth, initialSessions, available }: { initialMonth: string; initialSessions: number; available: boolean }) {
-  const router = useRouter();
   const [month, setMonth] = useState(initialMonth);
   const [sessions, setSessions] = useState(String(initialSessions));
   const [healthChanged, setHealthChanged] = useState(false);
@@ -39,7 +37,8 @@ export function QuickPaymentForm({ initialMonth, initialSessions, available }: {
       });
       const payload = await response.json();
       if (response.status === 400 && payload.code === "registration_required") {
-        router.push("/classes/dubnov-kids#registration-required");
+        // Native fragment navigation reveals and focuses the registration notice styled with :target.
+        window.location.assign("/classes/dubnov-kids#registration-required");
         submitting.current = false;
         setBusy(false);
         return;
