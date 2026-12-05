@@ -5,9 +5,9 @@ import { redisCommand } from "@/lib/sales-db";
 
 export type QuickPaymentPrivate = {
   registrationId: string;
-  healthStatus: "unchanged" | "changed";
-  healthUpdate: string;
-  healthConfirmedAt: string;
+  healthStatus?: "unchanged" | "changed";
+  healthUpdate?: string;
+  healthConfirmedAt?: string;
   fingerprint: string;
   callbackKey: string;
   state: "creating" | "ready" | "unknown";
@@ -20,13 +20,17 @@ export type QuickPaymentPrivate = {
 
 const privatePrefix = "pushtakim:dubnov:quick:private:";
 
+export function quickPaymentPrivateKey(reference: string) {
+  return privatePrefix + reference;
+}
+
 export async function getQuickPaymentPrivate(reference: string) {
-  const value = await redisCommand<string | null>(["GET", privatePrefix + reference]);
+  const value = await redisCommand<string | null>(["GET", quickPaymentPrivateKey(reference)]);
   return value ? JSON.parse(value) as QuickPaymentPrivate : null;
 }
 
 export async function saveQuickPaymentPrivate(reference: string, value: QuickPaymentPrivate) {
-  await redisCommand(["SET", privatePrefix + reference, JSON.stringify(value)]);
+  await redisCommand(["SET", quickPaymentPrivateKey(reference), JSON.stringify(value)]);
 }
 
 export async function quickPaymentRateLimit(identity: string) {

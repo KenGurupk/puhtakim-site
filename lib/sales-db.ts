@@ -300,6 +300,7 @@ function parseHash(hash: string[] | Record<string, string> | null): SalesRecord 
     paymentMatchMethod: object.paymentMatchMethod || undefined,
     inventoryHoldExpiresAt: object.inventoryHoldExpiresAt || undefined,
     productType: object.productType as SalesRecord["productType"] || undefined,
+    course: object.course ? JSON.parse(object.course) : undefined,
     classPlan: object.classPlan as SalesRecord["classPlan"] || undefined,
     classMonth: object.classMonth || undefined,
     registrationId: object.registrationId || undefined,
@@ -342,7 +343,7 @@ function parseHash(hash: string[] | Record<string, string> | null): SalesRecord 
   };
 }
 
-function serializeRecord(record: SalesRecord) {
+export function serializeRecord(record: SalesRecord) {
   return {
     checkoutReference: record.checkoutReference,
     createdAt: record.createdAt,
@@ -371,6 +372,7 @@ function serializeRecord(record: SalesRecord) {
     paymentMatchMethod: record.paymentMatchMethod ?? "",
     inventoryHoldExpiresAt: record.inventoryHoldExpiresAt ?? "",
     productType: record.productType ?? "",
+    course: record.course ? JSON.stringify(record.course) : "",
     classPlan: record.classPlan ?? "",
     classMonth: record.classMonth ?? "",
     registrationId: record.registrationId ?? "",
@@ -496,6 +498,7 @@ export async function findPendingRecordForGrowPayment(input: {
 
   const records = await listSalesRecords();
   const matches = records.filter((record) => {
+    if (record.purchaseKind === "course_cycle") return false;
     const emailMatches = email && normalizedEmail(record.email) === email;
     const phoneMatches = phone && compactPhone(record.phone) === phone;
 
@@ -526,6 +529,7 @@ export async function findPaidRecordForCheckin(input: {
 
   const records = await listSalesRecords();
   const matches = records.filter((record) => {
+    if (record.purchaseKind === "course_cycle") return false;
     if (record.status !== "paid") {
       return false;
     }
@@ -556,6 +560,7 @@ export async function findExistingManualCheckinRecord(input: {
 
   const records = await listSalesRecords();
   const matches = records.filter((record) => {
+    if (record.purchaseKind === "course_cycle") return false;
     if (record.registrationSource !== "Cash / Walk-in" && record.registrationSource !== "Manual Check-in") {
       return false;
     }
@@ -616,7 +621,7 @@ export async function markSalesRecordPaid(input: {
 
   // Quick payments are settled only after server-to-server process verification.
   // The legacy webhook must never mark one paid from a missing status or a browser return.
-  if (existing.purchaseKind === "existing_single") throw new Error("QUICK_PAYMENT_REQUIRES_GROW_PROCESS_VERIFICATION");
+  if (existing.purchaseKind === "existing_single" || existing.purchaseKind === "course_cycle") throw new Error("QUICK_PAYMENT_REQUIRES_GROW_PROCESS_VERIFICATION");
 
   if (typeof input.growPaymentAmount === "number" && input.growPaymentAmount !== existing.price) {
     throw new Error("GROW_AMOUNT_MISMATCH");

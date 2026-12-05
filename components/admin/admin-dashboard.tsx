@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CourseCycles } from "@/components/admin/course-cycles";
 import { DubnovQuickPayments } from "@/components/admin/dubnov-quick-payments";
 
 import { checkoutConfig } from "@/lib/checkout-config";
@@ -427,6 +428,7 @@ export function AdminDashboard() {
           </div>
         </div>
 
+        <CourseCycles purchases={intents} onView={viewForm} />
         <DubnovQuickPayments purchases={intents} onViewRegistration={viewForm} />
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
