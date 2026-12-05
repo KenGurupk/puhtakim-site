@@ -14,7 +14,6 @@ type EventCardProps = {
   delay?: number;
   ctaMode?: "checkout" | "scroll-to-tickets";
   statusBadge?: string;
-  isCompleted?: boolean;
   isHighlighted?: boolean;
   displayTitle?: string;
   displayDescription?: string;
@@ -25,7 +24,6 @@ export function EventCard({
   delay,
   ctaMode = "checkout",
   statusBadge,
-  isCompleted = false,
   isHighlighted = false,
   displayTitle,
   displayDescription
@@ -33,6 +31,7 @@ export function EventCard({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const ticket = getTicketAction(event);
+  const isCompleted = event.ticketStatus === "ended";
   const typeLabel = siteCopy.shared.eventTypes[event.type];
   const ticketPlanId =
     event.id === "push-tour-calima"
@@ -65,13 +64,13 @@ export function EventCard({
             <p className="break-words text-xs font-black tracking-[0.08em] text-blood">{typeLabel}</p>
             <h3 className="mt-3 break-words text-2xl font-black leading-tight text-white">{displayTitle ?? event.title}</h3>
           </div>
-          {statusBadge && (
+          {(isCompleted || statusBadge) && (
             <span
               className={`shrink-0 rounded-full border px-3 py-2 text-xs font-black ${
                 isCompleted ? "border-white/15 bg-white/8 text-zinc-200" : "border-blood/40 bg-blood/14 text-white"
               }`}
             >
-              {statusBadge}
+              {isCompleted ? ticket.label : statusBadge}
             </span>
           )}
         </div>
@@ -94,7 +93,7 @@ export function EventCard({
             <p className="mt-1 break-words text-zinc-400">{event.address ?? "נעדכן בקרוב"}</p>
           </div>
         </div>
-        <button
+        {!isCompleted && <button
           ref={buttonRef}
           type="button"
           onPointerDown={() => {
@@ -115,8 +114,8 @@ export function EventCard({
           disabled={!canUseCta}
           className="motion-button mt-auto inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-blood px-5 py-3 text-center text-sm font-black text-white transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-black active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-zinc-400 disabled:hover:translate-y-0 disabled:hover:bg-white/10 disabled:hover:text-zinc-400 sm:w-fit"
         >
-          {isCompleted ? "הסתיים בהצלחה" : ticket.label}
-        </button>
+          {ticket.label}
+        </button>}
       </article>
       {ctaMode === "checkout" && isCheckoutOpen && checkoutTicket && (
         <TicketCheckoutModal

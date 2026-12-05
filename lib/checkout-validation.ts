@@ -35,7 +35,7 @@ function isValidPastDate(date: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= getTodayDateString();
 }
 
-function getTicket(type: CheckoutTicketType) {
+function getTicket(type: CheckoutTicketType): CheckoutTicket | undefined {
   return checkoutConfig.tickets.find((ticket) => ticket.type === type);
 }
 
@@ -53,7 +53,7 @@ export function validateCheckoutIntentPayload(payload: unknown): ValidationResul
   }
 
   if (ticket.salesClosed) {
-    return { ok: false, error: "הכרטיס הזה כבר לא זמין. אפשר לבחור כרטיס לאירוע הסיום בראשון לציון." };
+    return { ok: false, error: "האירוע הסתיים" };
   }
 
   const fullName = String(input.fullName ?? "").trim();

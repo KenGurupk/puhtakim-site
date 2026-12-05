@@ -15,7 +15,7 @@ export const siteCopy = {
     { href: "/contact", label: "צור קשר" }
   ],
   shared: {
-    tickets: "כרטיסים",
+    eventArchive: "ארכיון האירועים",
     contactUs: "דברו איתנו",
     upcomingEvents: "תראו איפה נפגשים",
     backHome: "חזרה הביתה",
@@ -105,7 +105,7 @@ export const siteCopy = {
       secondaryBottom: "באתם למקום הנכון.",
       finalLine: "בואו נזוז ביחד.",
       primaryCta: "❤️‍🔥 בואו להרים את התנועה בישראל",
-      secondaryCta: "🎟️ לאירועים הקרובים",
+      secondaryCta: "לאירועי פושטקים",
       scroll: "גללו למטה ↓"
     },
     why: {
@@ -117,7 +117,7 @@ export const siteCopy = {
       imageCaption: "קודם אנשים. אחר כך טריקים."
     },
     tour: {
-      note: "עד שהתשלום באתר עולה לאוויר, שומרים מקום ישירות איתנו ומקבלים את כל הפרטים לפני האירוע.",
+      note: "סבב קיץ 2026 הסתיים ב־28 באוגוסט ב־Calima בראשון לציון.",
       introFirst: "בכל תחנה אנחנו לא רק מגיעים לעוד אולם.",
       introSecond: "אנחנו מכירים קהילה חדשה.",
       introThird: ["מרחיבים את המשפחה,", "פוגשים עוד אנשים שחיים תנועה,", "וממשיכים יחד לתחנה הבאה."],
@@ -250,7 +250,7 @@ export const siteCopy = {
       headlineTop: "אם אתם אוהבים לזוז,",
       headlineBottom: "יש לכם כאן בית.",
       text: "לא משנה מאיפה באתם, באיזה תחום התחלתם או איך אתם קוראים למה שאתם עושים. אם הגוף מבקש לזוז, יש לכם מקום במעגל. בכל מקום שבו הגוף חופשי לזוז, הלב מוצא דרך חדשה ללכת בה.",
-      cta: "נתראה במפגש הבא"
+      cta: "לתחנות הטור"
     }
   },
   openingExperience: {
@@ -288,8 +288,7 @@ export const siteCopy = {
         address: "דב לויתן 8, פתח תקווה",
         type: "event",
         description: "התכנסות, סדנה, אימון פתוח ואתגרים עם פרסים.",
-        ticketStatus: "available",
-        ticketUrl: "/contact?topic=push-tour-mabuza"
+        ticketStatus: "ended"
       },
       {
         id: "push-tour-raiz",
@@ -300,8 +299,7 @@ export const siteCopy = {
         address: "מתתיהו הכהן 5, מודיעין",
         type: "workshop",
         description: "סדנת מניעת פציעות, אימון פתוח ואתגרים מכל תחום.",
-        ticketStatus: "available",
-        ticketUrl: "/contact?topic=push-tour-raiz"
+        ticketStatus: "ended"
       },
       {
         id: "push-tour-pk-spot",
@@ -312,8 +310,7 @@ export const siteCopy = {
         address: "מבצע יואב 49, באר שבע",
         type: "event",
         description: "ספוטים בחוץ, מוקדמות תחרות סקיל, הפסקה, גמר באולם ואימון פתוח.",
-        ticketStatus: "sold-out",
-        ticketUrl: "/contact?topic=push-tour-pk-spot"
+        ticketStatus: "ended"
       },
       {
         id: "push-tour-calima",
@@ -324,8 +321,7 @@ export const siteCopy = {
         address: "הכשרת היישוב 10, ראשון לציון",
         type: "workshop",
         description: "התכנסות, סדנת טריקים חדשים, אימון פתוח ואתגרים זוכי פרסים.",
-        ticketStatus: "available",
-        ticketUrl: "/contact?topic=push-tour-calima"
+        ticketStatus: "ended"
       }
     ],
     workshops: [

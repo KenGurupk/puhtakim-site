@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { EventCard } from "@/components/cards/event-card";
-import { AugustTourNotice } from "@/components/events/august-tour-notice";
-import { DiscountedTicketCta } from "@/components/events/discounted-ticket-cta";
-import { PricingFaq } from "@/components/home/pricing-faq";
 import { PushTourPricing } from "@/components/home/push-tour-pricing";
 import { Reveal } from "@/components/motion/reveal";
 import { Section } from "@/components/ui/section";
@@ -13,7 +10,6 @@ import { events } from "@/data/content";
 import { eventPosterMedia } from "@/lib/section-media-manifest";
 
 const copy = siteCopy.pages.events;
-const pricingCopy = siteCopy.home.pricing;
 
 export const metadata: Metadata = copy.metadata;
 
@@ -99,29 +95,15 @@ const eventMoments = [
 const eventPresentation: Record<
   string,
   {
-    statusBadge?: string;
-    isCompleted?: boolean;
-    isHighlighted?: boolean;
     displayTitle?: string;
     displayDescription?: string;
   }
 > = {
-  "push-tour-mabuza": {
-    statusBadge: "הסתיים בהצלחה ✓",
-    isCompleted: true
-  },
-  "push-tour-raiz": {
-    statusBadge: "הסתיים בהצלחה ✓",
-    isCompleted: true
-  },
   "push-tour-pk-spot": {
-    statusBadge: "הסתיים בהצלחה ✓",
-    isCompleted: true,
     displayTitle: "Push Tour מגיע לבאר שבע",
     displayDescription: "אירוע פארקור ב־PK Spot עם וייב תחרותי, קהילה, אתגרים והרבה תנועה."
   },
   "push-tour-calima": {
-    statusBadge: "אירוע הסיום",
     displayTitle: "אירוע הסיום | Calima ראשון לציון",
     displayDescription: "סדנה, אתגרים ואימון פתוח באולם הקליסטניקס הראשון מסוגו שנפתח בארץ."
   }
@@ -172,28 +154,26 @@ export default function EventsPage() {
         <div className="mx-auto flex min-h-[72vh] max-w-7xl flex-col justify-center px-5 py-28 sm:px-8 lg:min-h-[78vh]">
           <Reveal>
             <div className="max-w-4xl">
-              <p className="text-sm font-black tracking-[0.18em] text-blood">המסע כבר בשלב הסיום 🔥</p>
+              <p className="text-sm font-black tracking-[0.18em] text-blood">Push Tour 2026</p>
               <h1 className="mt-6 text-4xl font-black leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
-                3 אירועים מאחורינו. נשאר אירוע סיום אחד.
+                ארבע תחנות של תנועה
               </h1>
               <p className="mt-7 max-w-3xl text-lg font-bold leading-8 text-zinc-200 sm:text-xl">
-                מבוזה, מודיעין ובאר שבע כבר מאחורינו. עכשיו ממשיכים לראשון לציון לאירוע הסיום של Push Tour 2026.
+                אחרי פתח תקווה, מודיעין ובאר שבע, נפגשנו ב־28.8.2026 ב־Calima בראשון לציון לאירוע הסיום.
               </p>
               <div className="mt-9">
-                <DiscountedTicketCta label="למפגשים ולכרטיסים ↓" />
+                <a href="#final-event-schedule" className="font-bold text-white underline">לפרטי אירוע הסיום</a>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <AugustTourNotice />
-
       <Section
         id="final-event-schedule"
         eyebrow="אירוע הסיום • לוח זמנים רשמי"
         title="שלוש שעות. אולם אחד. כל הקהילה."
-        description="יום שישי, 28.8, ב־Calima ראשון לציון. שימו לב לשעה המעודכנת: האירוע מתחיל ב־12:00 ומסתיים ב־15:00."
+        description="יום שישי, 28.8.2026, 12:00–15:00, ב־Calima ראשון לציון."
       >
         <div className="grid gap-6 lg:grid-cols-[0.86fr_1.14fr] lg:items-start">
           <Reveal>
@@ -214,7 +194,7 @@ export default function EventsPage() {
           <div className="space-y-4">
             <Reveal>
               <div className="rounded-3xl border border-blood/45 bg-[linear-gradient(135deg,rgba(193,18,31,0.2),rgba(255,255,255,0.04))] p-6 sm:p-8">
-                <p className="text-sm font-black text-blood">הזמן המעודכן</p>
+                <p className="text-sm font-black text-blood">שעות האירוע</p>
                 <p className="mt-2 text-4xl font-black text-white sm:text-6xl" dir="ltr">12:00–15:00</p>
                 <p className="mt-3 text-base font-bold text-zinc-200">הכשרת היישוב 10, ראשון לציון</p>
               </div>
@@ -243,7 +223,7 @@ export default function EventsPage() {
                 <p className="mt-1 text-sm font-medium leading-7 text-zinc-200">זהו זמן חופשי ואינו חלק משלוש שעות הפעילות הרשמיות.</p>
               </div>
             </Reveal>
-            <DiscountedTicketCta label="לרכישת כרטיס לאירוע הסיום" />
+            <p className="font-bold text-zinc-300">האירוע הסתיים</p>
           </div>
         </div>
       </Section>
@@ -304,7 +284,7 @@ export default function EventsPage() {
         </Reveal>
       </Section>
 
-      <Section id="event-stops" eyebrow="תחנות הטור" title="התחנה האחרונה" description="מבוזה, מודיעין ובאר שבע הסתיימו בהצלחה. עכשיו נשאר אירוע הסיום בראשון לציון, וכל כרטיס באתר שייך רק לתחנה שעדיין פתוחה.">
+      <Section id="event-stops" eyebrow="תחנות הטור" title="המפגשים של קיץ 2026">
         <div className="grid gap-4 lg:grid-cols-2">
           {displayedEvents.map((event, index) => (
             <EventCard
@@ -318,13 +298,7 @@ export default function EventsPage() {
         </div>
       </Section>
 
-      <PushTourPricing
-        title={"3 אירועים מאחורינו.\nנשאר אירוע סיום אחד 🔥"}
-        subtitle="ראשון לציון מחכה לנו. בואו לסיים איתנו את הסבב ב־Calima."
-        valueLine="אפשרות רכישה אחת בלבד: כרטיס לאירוע הסיום בראשון לציון."
-        question={null}
-        showFaq={false}
-      />
+      <PushTourPricing />
 
       <Section>
         <Reveal>
@@ -359,12 +333,6 @@ export default function EventsPage() {
       </Section>
 
       <Section>
-        <Reveal>
-          <PricingFaq title={pricingCopy.faq.title} items={pricingCopy.faq.items} />
-        </Reveal>
-      </Section>
-
-      <Section>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {eventPosterMedia.map((poster) => (
             <div
@@ -382,15 +350,6 @@ export default function EventsPage() {
                 />
               </div>
               <p className="mt-4 text-center text-base font-black text-white">{poster.alt}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Section {...copy.ticketSystem}>
-        <div className="grid gap-4 md:grid-cols-3">
-          {copy.ticketSystem.items.map((item) => (
-            <div key={item} className="motion-card rounded-2xl border border-white/10 bg-white/[0.045] p-6 shadow-[0_18px_70px_rgba(0,0,0,0.28)]">
-              <p className="text-2xl font-black leading-tight text-white">{item}</p>
             </div>
           ))}
         </div>
