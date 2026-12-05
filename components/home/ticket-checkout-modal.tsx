@@ -529,7 +529,7 @@ export function TicketCheckoutModal({ ticket, returnFocusRef, onClose, initialSe
 
   async function continueToPayment() {
     if (!ticket.growUrl || ticket.salesClosed) {
-      setErrors({ save: "הכרטיס הזה כבר לא זמין. אפשר לבחור כרטיס לבאר שבע או כרטיס לראשון לציון." });
+      setErrors({ save: "האירוע הסתיים" });
       return;
     }
 

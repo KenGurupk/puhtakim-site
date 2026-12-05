@@ -66,7 +66,7 @@ function TourStopCard({ event, index }: { event: TourStop; index: number }) {
         ? "calima-single"
         : undefined;
   const checkoutTicket = ticketPlanId ? getCheckoutTicketByPlanId(ticketPlanId) : undefined;
-  const isCompleted = event.id === "push-tour-mabuza" || event.id === "push-tour-raiz" || event.id === "push-tour-pk-spot";
+  const isCompleted = siteCopy.data.events.some(item => item.id === event.id && item.ticketStatus === "ended");
 
   return (
     <>
@@ -154,15 +154,15 @@ function TourStopCard({ event, index }: { event: TourStop; index: number }) {
           </StopField>
         </div>
 
-        <button
+        {isCompleted ? <p className="mt-5 text-center font-bold text-zinc-300">האירוע הסתיים</p> : <button
           ref={buttonRef}
           type="button"
-          onClick={() => !isCompleted && checkoutTicket && !checkoutTicket.salesClosed && setIsCheckoutOpen(true)}
-          disabled={isCompleted || !checkoutTicket || checkoutTicket.salesClosed}
+          onClick={() => checkoutTicket && !checkoutTicket.salesClosed && setIsCheckoutOpen(true)}
+          disabled={!checkoutTicket || checkoutTicket.salesClosed}
           className="motion-button mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-blood px-5 py-3 text-center text-sm font-black text-white transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-black active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isCompleted ? "הסתיים בהצלחה" : siteCopy.home.tour.cardCta}
-        </button>
+          {siteCopy.home.tour.cardCta}
+        </button>}
       </motion.article>
 
       {isCheckoutOpen && checkoutTicket && (

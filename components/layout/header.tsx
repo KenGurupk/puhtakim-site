@@ -40,7 +40,7 @@ export function Header() {
           href="/events"
           className="motion-button inline-flex min-h-12 items-center justify-center rounded-2xl border border-blood/70 px-4 py-2 text-center text-sm font-black text-white transition duration-300 hover:-translate-y-0.5 hover:bg-blood hover:shadow-[0_14px_50px_rgba(193,18,31,0.22)] active:scale-[0.98]"
         >
-          {siteCopy.shared.tickets}
+          {siteCopy.shared.eventArchive}
         </Link>
       </nav>
       <HeaderNav variant="mobile" />
