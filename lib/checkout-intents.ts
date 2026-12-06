@@ -51,11 +51,12 @@ export type CheckoutIntent = CheckoutIntentCustomer & {
   paymentVerifiedAt?: string;
   paymentMatchMethod?: string;
   inventoryHoldExpiresAt?: string;
-  productType?: "event_ticket" | "dubnov_kids_class";
+  productType?: "event_ticket" | "dubnov_kids_class" | "activity_course";
   classPlan?: "monthly" | "trial" | "single";
   classMonth?: string;
   registrationId?: string;
-  purchaseKind?: "existing_single";
+  purchaseKind?: "existing_single" | "course_cycle";
+  course?: { activityId: string; cycleId: string; tier: "early" | "regular"; amount: number; termsAcceptedAt: string; dates: string[]; start: string; end: string; venue: string };
   sessionCount?: number;
   unitPrice?: number;
   growReceiptNumber?: string;
@@ -227,7 +228,7 @@ class LocalStorageCheckoutIntentService implements CheckoutIntentService {
 export const checkoutIntentService: CheckoutIntentService = new LocalStorageCheckoutIntentService();
 
 export function trackCheckoutEvent(
-  eventName: "ticket_modal_open" | "ticket_event_selected" | "ticket_checkout_intent_saved" | "ticket_checkout_click",
+  eventName: "course_view" | "course_registration_click" | "course_registration_start" | "ticket_modal_open" | "ticket_event_selected" | "ticket_checkout_intent_saved" | "ticket_checkout_click",
   payload: {
     ticket_type?: string;
     price?: number;
@@ -246,7 +247,8 @@ export function trackCheckoutEvent(
 
   if (typeof maybeWindow.gtag === "function") {
     maybeWindow.gtag("event", eventName, payload);
-  } else if (Array.isArray(maybeWindow.dataLayer)) {
+  } else if (eventName.startsWith("course_") || Array.isArray(maybeWindow.dataLayer)) {
+    maybeWindow.dataLayer ??= [];
     maybeWindow.dataLayer.push({ event: eventName, ...payload });
   }
 }

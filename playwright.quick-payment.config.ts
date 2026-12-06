@@ -2,10 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["dubnov-quick-payment.spec.ts", "event-cta.spec.ts"],
+  testMatch: ["dubnov-quick-payment.spec.ts", "event-cta.spec.ts", "movement-foundations.spec.ts"],
   timeout: 90000,
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:3012", trace: "off", screenshot: "off", video: "off" },
+  use: { baseURL: "http://127.0.0.1:3012", launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }, trace: "off", screenshot: "off", video: "off" },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 5"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } }
@@ -21,6 +21,7 @@ export default defineConfig({
         NODE_OPTIONS: (process.env.NODE_OPTIONS || "") + " --require ./tests/fixtures/quick-payment-fetch.cjs",
         KV_REST_API_URL: "http://127.0.0.1:4012",
         KV_REST_API_TOKEN: "fixture-only",
+        COURSE_STORAGE_ENABLED: "true", COURSE_SANDBOX_CHECKOUT: "true",
         GROW_API_ORIGIN: "https://sandboxapi.grow.link",
         GROW_PAYMENT_MODE: "sandbox",
         GROW_CALLBACK_ORIGIN: "https://quick-payment-tests.example.test",
