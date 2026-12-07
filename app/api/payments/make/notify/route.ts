@@ -25,14 +25,14 @@ export async function POST(request: Request) {
     typeof data.transactionId !== "string" ||
     !/^[A-Za-z0-9_-]{1,100}$/.test(data.transactionId) ||
     data.currency !== "ILS" ||
-    data.status !== "paid" ||
+    !["paid","failed","cancelled"].includes(data.status) ||
     !Number.isSafeInteger(data.amountAgorot) ||
     data.amountAgorot <= 0
   )
     return reply(422, "invalid_evidence");
   const receipt = data.receiptNumber ?? "";
   if (
-    typeof receipt !== "string" ||
+    (receipt && data.status!=="paid") || typeof receipt !== "string" ||
     (receipt && !/^[a-zA-Z0-9/-]{1,80}$/.test(receipt))
   )
     return reply(422, "invalid_receipt");
@@ -54,6 +54,10 @@ export async function POST(request: Request) {
       local owner=redis.call('GET',KEYS[2])
       if owner and owner~=ARGV[2] then return 'transaction_conflict' end
       local status=redis.call('HGET',KEYS[1],'status')
+      if ARGV[6]~='paid' then
+        if status=='pending_payment' then redis.call('HSET',KEYS[1],'growPaymentStatus','MAKE_'..string.upper(ARGV[6]),'updatedAt',ARGV[4]) end
+        return 'recorded'
+      end
       if status=='paid' and redis.call('HGET',KEYS[1],'growTransactionId')==ARGV[3] then
         local prev=redis.call('HGET',KEYS[1],'growReceiptNumber')
         if ARGV[5]~='' and prev and prev~='' and prev~=ARGV[5] then return 'receipt_conflict' end
@@ -72,6 +76,7 @@ export async function POST(request: Request) {
       data.transactionId,
       new Date().toISOString(),
       receipt,
+      data.status,
     ]);
     return reply(result === "recorded" ? 200 : 409, result);
   } catch {

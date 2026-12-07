@@ -147,6 +147,8 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
     expect((await request.post(notify,{headers,data:{...data,...bad}})).ok()).toBe(false);
     expect((await rawRecord(request,reference)).status).toBe("pending_payment");
   }
+  expect((await request.post(notify,{headers,data:{...data,status:"cancelled"}})).status()).toBe(200);
+  expect((await rawRecord(request,reference)).status).toBe("pending_payment");
   for(let i=0;i<2;i++)expect((await request.post(notify,{headers,data})).status()).toBe(200);
   expect((await request.post(notify,{headers,data:{...data,transactionId:"wrong",receiptNumber:"FIXTURE-270"}})).status()).toBe(409);
   expect((await request.post(notify,{headers,data:{...data,receiptNumber:"FIXTURE-270"}})).status()).toBe(200);
@@ -244,4 +246,20 @@ test("trial products share eligibility; remaining sessions and credit come from 
   const dates=["2026-10-07","2026-10-14","2026-10-21","2026-10-28"];
   expect(trainingQuote("prorated","2026-10",1,saved,[],"2026-10-10",dates).total).toBe(240);
   expect(trainingQuote("prorated","2026-10",1,saved,[{...saved,classMonth:"2026-10",classPlan:"trial",price:120,status:"paid"}],"2026-10-10",dates).total).toBe(120);
+});
+
+test("quota, outage and missing link preserve the pending order for reconciliation",async({request})=>{
+  for(const [mode,reason] of [["quota","MAKE_LIMIT"],["unavailable","MAKE_UNAVAILABLE"],["no-link","MAKE_MAPPING"]]){
+    await request.post(fixture+"/__test__/reset");
+    expect((await request.post("/api/classes/dubnov-kids/checkout",{data:registration})).ok()).toBe(true);
+    await request.post(fixture+"/__test__/make-failure",{data:{mode}});
+    const input=validInput(), url="/api/classes/dubnov-kids/quick-payment";
+    const response=await request.post(url,{data:input});
+    expect(response.status()).toBe(502);expect((await response.json()).code).toBe(reason);
+    expect((await request.post(url,{data:input})).status()).toBe(409);
+    expect((await request.post(url,{data:{...input,idempotencyKey:randomUUID()}})).status()).toBe(409);
+    const refs=await (await request.post(fixture,{data:["LRANGE","pushtakim:checkout:refs",0,-1]})).json();
+    const [order]=refs.result.filter((r:string)=>r.startsWith("PT-DUBNOV-"));
+    expect(await rawRecord(request,order)).toMatchObject({status:"pending_payment",growPaymentStatus:reason});
+  }
 });

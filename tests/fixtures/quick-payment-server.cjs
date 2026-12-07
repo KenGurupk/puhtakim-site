@@ -43,7 +43,14 @@ http.createServer(async(req,res)=>{
       process.transactions=[{status:'שולם',statusCode:'2',sum:String(body.amount??process.form.sum),transactionId:body.transactionId||('FIXTURE-'+body.processId),transactionToken:'fixture-transaction-token',transactionTypeId:'1',paymentType:'2',paymentsNum:'0',allPaymentsNum:'1',firstPaymentSum:'0',periodicalPaymentSum:'0',paymentDate:'07/10/26',asmachta:'FIXTURE-AUTH',description:process.form.description,fullName:process.form['pageField[fullName]'],payerPhone:process.form['pageField[phone]'],payerEmail:process.form['pageField[email]'],cardSuffix:'0000',cardType:'Local',cardTypeCode:'1',cardBrand:'Fixture',cardBrandCode:'1',cardExp:'1299'}];
       return send(res,{ok:true});
     }
+    if(req.url==='/__test__/make-failure'){
+      const {mode}=await jsonBody(req); await redis(['SET','fixture:make-failure',mode]);return send(res,{ok:true});
+    }
     if(req.url==='/__make'){
+      const failure=await redis(['GETDEL','fixture:make-failure']);
+      if(failure==='quota')return send(res,{},429);
+      if(failure==='unavailable')return send(res,{},503);
+      if(failure==='no-link')return send(res,{});
       if(req.headers['x-make-apikey']!=='local-fixture-key')return send(res,{},401);
       const form=await jsonBody(req),id=String(nextProcess++);
       processes.set(id,{processId:id,form});
