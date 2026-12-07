@@ -1,3 +1,4 @@
+import {makeSandbox} from "@/lib/make-checkout";
 import { NextResponse } from "next/server";
 
 import { dubnovKidsConfig } from "@/lib/dubnov-kids";
@@ -20,6 +21,7 @@ export async function GET() {
 
   return NextResponse.json(
     {
+      makeCheckoutAvailable:Boolean(makeSandbox()) && getCentralStorageStatus().configured,
       total: dubnovKidsConfig.capacity,
       sold,
       remaining,

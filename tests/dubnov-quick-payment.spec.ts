@@ -89,7 +89,7 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   await page.route("https://sandboxapi.grow.link/payment/**", async route => {
     const id = new URL(route.request().url()).pathname.split("/").pop();
     const providerProcess = await (await request.get(fixture + "/__test__/process/" + id)).json();
-    await route.fulfill({ contentType: "text/html", body: "<title>Fixture hosted payment</title><main>" + providerProcess.form.sum + " ILS</main>" });
+    await route.fulfill({ contentType: "text/html", body: "<title>Fixture hosted payment</title><main>" + providerProcess.form.total + " ILS</main>" });
   });
   await page.goto("/classes/dubnov-kids");
   const renewalLink = page.getByRole("link", { name: /חידוש מנוי חודשי.*320/ });
@@ -112,10 +112,10 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   await page.waitForURL("https://sandboxapi.grow.link/payment/**");
   await expect(page.locator("body")).toContainText("270 ILS");
   const provider = await (await request.get(fixture + "/__test__/process/1")).json();
-  expect(provider.form.sum).toBe("270");
-  expect(provider.form["productData[0][price]"]).toBe("90");
-  expect(provider.form["productData[0][quantity]"]).toBe("3");
-  expect(provider.form["productData[0][itemDescription]"]).toMatch(/דורון.*אוקטובר.*3.*270/);
+  expect(provider.form.total).toBe(270);
+  expect(provider.form.unitPrice).toBe(90);
+  expect(provider.form.quantity).toBe(3);
+  expect(provider.form.title).toMatch(/דורון.*אוקטובר.*3.*270/);
   expect(JSON.stringify(provider.form)).not.toContain(healthMarker);
   expect(JSON.stringify(provider.form)).not.toContain("healthAnswers");
   expect(body).not.toHaveProperty("processToken");
@@ -137,33 +137,20 @@ test("synthetic Doron: three October sessions are 270 ILS, with no repeat questi
   expect((await replay.json()).checkoutReference).toBe(reference);
   expect((await (await request.get(fixture + "/__test__/process/2")).json()).processId).toBeUndefined();
 
-  const notify = localCallback(provider.form.notifyUrl);
-  expect((await request.post(notify.replace(/&key=.*/, ""), { data: { status: "paid" } })).status()).toBe(401);
-  expect((await request.post(notify, { data: { status: "paid", amount: 270, transactionId: "forged" } })).status()).toBe(200);
-  expect((await rawRecord(request, reference)).status).toBe("pending_payment");
-
-  // Reaching the thank-you URL does not establish payment.
+  const notify="/api/payments/make/notify";
+  const headers={Authorization:"Bearer local-fixture-notification-secret-32chars"};
+  const data={orderId:reference,linkId:"1",status:"paid",amountAgorot:27000,currency:"ILS",transactionId:"FIXTURE-1"};
+  expect((await request.post(notify,{data})).status()).toBe(401);
   await page.goto(localCallback(provider.form.successUrl));
   await expect(page.getByRole("status")).toContainText("ממתין");
-  expect((await rawRecord(request, reference)).status).toBe("pending_payment");
-
-  await request.post(fixture + "/__test__/pay", { data: { processId: "1", amount: 269 } });
-  expect((await request.post(notify, { data: {} })).status()).toBe(503);
-  expect((await rawRecord(request, reference)).status).toBe("pending_payment");
-  await request.post(fixture + "/__test__/pay", { data: { processId: "1", amount: 270 } });
-  expect((await request.post(notify, { data: {} })).status()).toBe(200);
-  expect((await request.post(notify, { data: {} })).status()).toBe(200);
-  payment = await rawRecord(request, reference);
-  expect(payment.status).toBe("paid");
-  expect(payment.growPaymentAmount).toBe("270");
-  expect(payment.paymentMatchMethod).toBe("grow-api-process");
-  expect((await (await request.get(fixture + "/__test__/process/1")).json()).acknowledged).toBe(1);
-  expect(await rawRecord(request, rootReference)).toEqual(original);
-
-  // Receipts must match the verified process and transaction.
-  const invoice = localCallback(provider.form.invoiceNotifyUrl);
-  expect((await request.post(invoice, { data: [{ processId: "1", transactionId: "wrong", invoiceNumber: "FIXTURE-270" }] })).status()).toBe(409);
-  expect((await request.post(invoice, { data: [{ processId: "1", transactionId: "FIXTURE-1", invoiceNumber: "FIXTURE-270" }] })).status()).toBe(200);
+  for(const bad of [{currency:"USD"},{amountAgorot:26900},{linkId:"other"},{status:"pending"}]){
+    expect((await request.post(notify,{headers,data:{...data,...bad}})).ok()).toBe(false);
+    expect((await rawRecord(request,reference)).status).toBe("pending_payment");
+  }
+  for(let i=0;i<2;i++)expect((await request.post(notify,{headers,data})).status()).toBe(200);
+  expect((await request.post(notify,{headers,data:{...data,transactionId:"wrong",receiptNumber:"FIXTURE-270"}})).status()).toBe(409);
+  expect((await request.post(notify,{headers,data:{...data,receiptNumber:"FIXTURE-270"}})).status()).toBe(200);
+  expect((await rawRecord(request,reference)).paymentMatchMethod).toBe("grow-make");
   await page.reload();
   await expect(page.getByRole("status")).toContainText("התשלום אושר");
   await expect(page.getByText("מספר קבלה: FIXTURE-270")).toBeVisible();
@@ -236,4 +223,25 @@ test("a family without a completed registration reaches the first registration f
   await expect(page.locator("form input[type=radio]")).toHaveCount(10);
   await expect(page.getByRole("heading", { name: "כללי השתתפות ותשלום" })).toBeVisible();
   expect((await (await request.get(fixture + "/__test__/process/1")).json()).processId).toBeUndefined();
+});
+
+test("trial products share eligibility; remaining sessions and credit come from registration history",async({request})=>{
+  await request.post(fixture+"/__test__/reset");
+  const root=await request.post("/api/classes/dubnov-kids/checkout",{data:{...registration,intakeOnly:true}});
+  expect(root.ok()).toBe(true);
+  const url="/api/classes/dubnov-kids/quick-payment";
+  const input={...validInput(),product:"trial70",sessions:1,expectedTotal:70};
+  expect((await request.post(url,{data:{...input,sessions:2}})).status()).toBe(409);
+  expect((await request.post(url,{data:{...input,amount:1,expectedTotal:1}})).status()).toBe(409);
+  const quote=await request.post(url,{data:{...input,product:"intro120",operation:"quote"}});
+  expect((await quote.json()).amount).toBe(120);
+  const created=await request.post(url,{data:input});expect(created.ok()).toBe(true);
+  expect((await created.json()).amount).toBe(70);
+  expect((await request.post(url,{data:{...input,product:"intro120",expectedTotal:120,idempotencyKey:randomUUID()}})).status()).toBe(409);
+  expect((await request.post("/api/classes/dubnov-kids/checkout",{data:{...registration,plan:"trial"}})).status()).toBe(409);
+  const {trainingQuote}=await import("@/lib/training-price");
+  const saved={...registration,checkoutReference:"initial",ticketType:"dubnov-kids",status:"pending_payment"} as unknown as import("@/lib/checkout-intents").CheckoutIntent;
+  const dates=["2026-10-07","2026-10-14","2026-10-21","2026-10-28"];
+  expect(trainingQuote("prorated","2026-10",1,saved,[],"2026-10-10",dates).total).toBe(240);
+  expect(trainingQuote("prorated","2026-10",1,saved,[{...saved,classMonth:"2026-10",classPlan:"trial",price:120,status:"paid"}],"2026-10-10",dates).total).toBe(120);
 });

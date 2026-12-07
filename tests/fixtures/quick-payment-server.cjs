@@ -43,6 +43,12 @@ http.createServer(async(req,res)=>{
       process.transactions=[{status:'שולם',statusCode:'2',sum:String(body.amount??process.form.sum),transactionId:body.transactionId||('FIXTURE-'+body.processId),transactionToken:'fixture-transaction-token',transactionTypeId:'1',paymentType:'2',paymentsNum:'0',allPaymentsNum:'1',firstPaymentSum:'0',periodicalPaymentSum:'0',paymentDate:'07/10/26',asmachta:'FIXTURE-AUTH',description:process.form.description,fullName:process.form['pageField[fullName]'],payerPhone:process.form['pageField[phone]'],payerEmail:process.form['pageField[email]'],cardSuffix:'0000',cardType:'Local',cardTypeCode:'1',cardBrand:'Fixture',cardBrandCode:'1',cardExp:'1299'}];
       return send(res,{ok:true});
     }
+    if(req.url==='/__make'){
+      if(req.headers['x-make-apikey']!=='local-fixture-key')return send(res,{},401);
+      const form=await jsonBody(req),id=String(nextProcess++);
+      processes.set(id,{processId:id,form});
+      return send(res,{orderId:form.orderId,linkId:id,paymentUrl:'https://sandboxapi.grow.link/payment/'+id});
+    }
     if(req.url.startsWith('/__grow/')){
       const method=req.url.split('/').pop(), form=await jsonBody(req);
       if(method==='createPaymentProcess'){

@@ -37,7 +37,7 @@ export type CheckoutIntent = CheckoutIntentCustomer & {
   price: number;
   selectedEventIds: string[];
   selectedEvents: Array<Pick<CheckoutEvent, "id" | "name" | "venue" | "city" | "date">>;
-  status: "pending_payment" | "pending_cash" | "paid" | "failed" | "cancelled";
+  status: "registered" | "pending_payment" | "pending_cash" | "paid" | "failed" | "cancelled";
   paymentProvider: "grow" | "cash";
   paymentMethod?: "Grow" | "Cash";
   checkinFormCompleted?: boolean;
@@ -54,8 +54,10 @@ export type CheckoutIntent = CheckoutIntentCustomer & {
   productType?: "event_ticket" | "dubnov_kids_class";
   classPlan?: "monthly" | "trial" | "single";
   classMonth?: string;
+  trainingProduct?: import("./training-price").TrainingProduct;
   registrationId?: string;
-  purchaseKind?: "existing_single";
+  purchaseKind?: "existing_single" | "training_registration";
+  groupId?: string;
   sessionCount?: number;
   unitPrice?: number;
   growReceiptNumber?: string;

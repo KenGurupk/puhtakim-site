@@ -1,0 +1,37 @@
+{
+  "name": "notify-starter",
+  "flow": [
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "",
+        "method": "post",
+        "headers": [],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "",
+        "followRedirect": false,
+        "handleErrors": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "sequential": true,
+      "confidential": true
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

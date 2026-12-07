@@ -29,8 +29,8 @@ export function DubnovQuickPayments({ purchases, onViewRegistration }: { purchas
     <p className="mt-4 text-sm leading-7 text-zinc-400">התשלומים מקושרים לטופס המקורי ומופיעים גם בלוח המכירות הכללי. עדכון בריאות מכיל מידע רגיש ומוצג למנהלים בלבד.</p>
     <div className="mt-5 overflow-x-auto"><table aria-label="תשלומים על אימונים בודדים בדובנוב" className="w-full text-right text-sm"><thead><tr>{["ילד/ה", "חודש", "אימונים", "סכום", "מצב", "עסקה / קבלה", "טופס ועדכון בריאות"].map(h => <th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>
       {payments.map(r => <tr key={r.checkoutReference} className="border-t border-white/10">
-        <td className="p-3">{r.fullName}</td><td className="p-3">{quickPaymentMonthLabel(r.classMonth || "")}</td><td className="p-3">{r.sessionCount}</td><td className="p-3">{r.unitPrice} ₪ × {r.sessionCount} = {r.price} ₪</td>
-        <td className="p-3">{r.status === "paid" && r.paymentMatchMethod === "grow-api-process" ? "שולם" : r.status === "failed" ? "נכשל" : r.status === "cancelled" ? "בוטל" : "ממתין"}</td>
+        <td className="p-3">{r.fullName}</td><td className="p-3">{quickPaymentMonthLabel(r.classMonth || "")}</td><td className="p-3">{r.sessionCount}</td><td className="p-3">{r.unitPrice} ₪ × {r.trainingProduct==="prorated"?1:r.sessionCount} = {r.price} ₪</td>
+        <td className="p-3">{r.status === "paid" && ["grow-api-process","grow-make"].includes(r.paymentMatchMethod||"") ? "שולם" : r.status === "failed" ? "נכשל" : r.status === "cancelled" ? "בוטל" : r.growPaymentStatus?.startsWith("MAKE_")?"נדרשת בדיקה ב־Make · "+r.growPaymentStatus:"ממתין"}</td>
         <td className="p-3">{r.growTransactionId || "—"} / {r.growReceiptNumber || "—"}</td><td className="p-3"><button type="button" disabled={Boolean(busy)} onClick={() => showHealthUpdate(r.checkoutReference)} className="font-bold underline">{busy === r.checkoutReference ? "טוענים..." : "צפייה בטופס ובעדכון"}</button></td>
       </tr>)}
     </tbody></table>{!payments.length && <p className="p-3 text-zinc-400">אין תשלומים מהירים לחודש שנבחר.</p>}</div>
