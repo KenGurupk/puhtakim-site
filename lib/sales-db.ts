@@ -302,6 +302,8 @@ function parseHash(hash: string[] | Record<string, string> | null): SalesRecord 
     productType: object.productType as SalesRecord["productType"] || undefined,
     classPlan: object.classPlan as SalesRecord["classPlan"] || undefined,
     classMonth: object.classMonth || undefined,
+    groupId: object.groupId || undefined,
+    trainingProduct: object.trainingProduct as SalesRecord["trainingProduct"] || undefined,
     registrationId: object.registrationId || undefined,
     purchaseKind: object.purchaseKind as SalesRecord["purchaseKind"] || undefined,
     sessionCount: object.sessionCount ? Number(object.sessionCount) : undefined,
@@ -373,6 +375,8 @@ function serializeRecord(record: SalesRecord) {
     productType: record.productType ?? "",
     classPlan: record.classPlan ?? "",
     classMonth: record.classMonth ?? "",
+    groupId: record.groupId ?? "",
+    trainingProduct: record.trainingProduct ?? "",
     registrationId: record.registrationId ?? "",
     purchaseKind: record.purchaseKind ?? "",
     sessionCount: record.sessionCount === undefined ? "" : String(record.sessionCount),
@@ -616,7 +620,7 @@ export async function markSalesRecordPaid(input: {
 
   // Quick payments are settled only after server-to-server process verification.
   // The legacy webhook must never mark one paid from a missing status or a browser return.
-  if (existing.purchaseKind === "existing_single") throw new Error("QUICK_PAYMENT_REQUIRES_GROW_PROCESS_VERIFICATION");
+  if (existing.purchaseKind === "existing_single" || existing.purchaseKind === "training_registration") throw new Error("QUICK_PAYMENT_REQUIRES_GROW_PROCESS_VERIFICATION");
 
   if (typeof input.growPaymentAmount === "number" && input.growPaymentAmount !== existing.price) {
     throw new Error("GROW_AMOUNT_MISMATCH");

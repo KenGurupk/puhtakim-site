@@ -5,7 +5,7 @@ export default defineConfig({
   testMatch: ["dubnov-quick-payment.spec.ts", "event-cta.spec.ts"],
   timeout: 90000,
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:3012", trace: "off", screenshot: "off", video: "off" },
+  use: { baseURL: "http://127.0.0.1:3012", launchOptions:{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}, trace: "off", screenshot: "off", video: "off" },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 5"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } }
@@ -21,13 +21,9 @@ export default defineConfig({
         NODE_OPTIONS: (process.env.NODE_OPTIONS || "") + " --require ./tests/fixtures/quick-payment-fetch.cjs",
         KV_REST_API_URL: "http://127.0.0.1:4012",
         KV_REST_API_TOKEN: "fixture-only",
-        GROW_API_ORIGIN: "https://sandboxapi.grow.link",
-        GROW_PAYMENT_MODE: "sandbox",
-        GROW_CALLBACK_ORIGIN: "https://quick-payment-tests.example.test",
-        GROW_USER_ID: "fixture-user-id",
-        GROW_PAGE_CODE: "fixture-page-code",
-        GROW_VAT_TYPE: "3",
-        GROW_QUICK_PAYMENT_ENABLED: "true",
+        MAKE_CHECKOUT_ENABLED:"true", MAKE_NOTIFY_VERIFIED:"true", GROW_PAYMENT_MODE:"sandbox",
+        MAKE_CREATE_WEBHOOK_URL:"https://hook.eu1.make.com/fixture-only", MAKE_CREATE_API_KEY:"local-fixture-key",
+        MAKE_NOTIFY_SECRET:"local-fixture-notification-secret-32chars", MAKE_RETURN_ORIGIN:"https://quick-payment-tests.example.test",
         ADMIN_USERNAME: "fixture-admin",
         ADMIN_PASSWORD: "fixture-password",
         ADMIN_SESSION_SECRET: "fixture-only-32-character-session-secret"

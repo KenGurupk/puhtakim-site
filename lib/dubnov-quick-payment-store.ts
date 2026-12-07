@@ -13,6 +13,7 @@ export type QuickPaymentPrivate = {
   state: "creating" | "ready" | "unknown";
   paymentUrl?: string;
   paymentUrlExpiresAt?: string;
+  makeLinkId?: string;
   processId?: string;
   processToken?: string;
   acknowledgedAt?: string;

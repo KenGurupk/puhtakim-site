@@ -99,6 +99,7 @@ function paymentMethod(intent: CheckoutIntent) {
 }
 
 function paymentStatus(intent: CheckoutIntent) {
+  if(intent.status==="registered")return "טופס הרשמה הושלם";
   if (intent.status === "pending_cash") {
     return "Pending Cash";
   }
