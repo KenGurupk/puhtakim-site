@@ -1,3 +1,4 @@
+import {occupiedTrainingPlaces} from "@/lib/training-price";
 import {makeSandbox} from "@/lib/make-checkout";
 import { NextResponse } from "next/server";
 
@@ -11,7 +12,7 @@ export async function GET() {
   if (getCentralStorageStatus().configured) {
     try {
       const records = await listSalesRecords();
-      sold = records.filter((record) => record.ticketType === "dubnov-kids" && record.status === "paid").length;
+      sold = occupiedTrainingPlaces(records,dubnovKidsConfig.month);
     } catch {
       sold = 0;
     }

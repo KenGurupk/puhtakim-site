@@ -1,4 +1,4 @@
-import {sameChild} from "@/lib/training-price";
+import {sameChild,occupiedTrainingPlaces} from "@/lib/training-price";
 import {withQuickPaymentLock} from "@/lib/dubnov-quick-payment-store";
 import {makeSandbox} from "@/lib/make-checkout";
 import { randomBytes } from "node:crypto";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (compliance?.requiresMedicalApproval === true && !medicalNotes) return NextResponse.json({ error: "סימנתם מידע רפואי שדורש בירור. כתבו בקצרה מה חשוב שנדע לפני האימון." }, { status: 400 });
   const grow = getDubnovKidsGrowConfig(planId); if (!intakeOnly && !grow.url) return NextResponse.json({ error: "ההרשמה למסלול הזה תיפתח בקרוב." }, { status: 409 });
   const persist = async () => {
-  const records = await listSalesRecords(); const sold = records.filter((record) => record.ticketType === "dubnov-kids" && record.status === "paid").length;
+  const records = await listSalesRecords(); const sold = occupiedTrainingPlaces(records,dubnovKidsConfig.month);
   if(!intakeOnly && planId==="trial" && records.some(r=>r.trainingProduct && sameChild(r,fullName,dateOfBirth,guardianPhone) && (r.status==="paid" || (r.classPlan==="trial" && r.status==="pending_payment"))))return NextResponse.json({error:"כבר נרשמה רכישה למתאמן. בדקו את זכאות ההיכרות עם הצוות."},{status:409});
   if (sold >= dubnovKidsConfig.capacity) return NextResponse.json({ error: "הקבוצה מלאה כרגע. דברו איתנו ונבדוק מה אפשר לעשות." }, { status: 409 });
   if (!intakeOnly && planId !== "monthly" && dubnovKidsConfig.capacity - sold <= 1) return NextResponse.json({ error: "המקום האחרון בקבוצה נשמר כרגע למנוי חודשי." }, { status: 409 });

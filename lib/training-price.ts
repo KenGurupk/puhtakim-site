@@ -28,6 +28,39 @@ export function sameChild(
       normalizeQuickPhone(phone)
   );
 }
+// Legacy inventory counts settled sales. A new training order must not consume
+// a second group place for the same registration, or a place in another month.
+export function occupiedTrainingPlaces(
+  records: CheckoutIntent[],
+  month: string,
+) {
+  const legacy = records.filter(
+    (r) =>
+      r.ticketType === "dubnov-kids" &&
+      !r.trainingProduct &&
+      r.status === "paid",
+  );
+  const extra = new Set<string>();
+  for (const row of records) {
+    if (!row.trainingProduct || row.classMonth !== month || !row.registrationId)
+      continue;
+    if (
+      row.status !== "paid" &&
+      !(row.status === "pending_payment" && row.trainingProduct !== "single")
+    )
+      continue;
+    if (
+      !legacy.some(
+        (r) =>
+          r.checkoutReference === row.registrationId ||
+          sameChild(r, row.fullName, row.dateOfBirth, row.phone),
+      )
+    )
+      extra.add(row.registrationId);
+  }
+  return legacy.length + extra.size;
+}
+
 export function trainingQuote(
   product: TrainingProduct,
   month: string,
@@ -64,13 +97,7 @@ export function trainingQuote(
       throw Error(
         "אימון היכרות זמין פעם אחת למצטרפים חדשים. בדקו גם אם קיים תשלום ממתין.",
       );
-    const occupied = records.filter(
-      (r) =>
-        r.ticketType === "dubnov-kids" &&
-        (r.status === "paid" ||
-          (r.status === "pending_payment" &&
-            ["trial70", "intro120"].includes(r.trainingProduct || ""))),
-    ).length;
+    const occupied = occupiedTrainingPlaces(records, month);
     if (group.capacity - occupied <= 1)
       throw Error("המקום האחרון בקבוצה שמור למנוי.");
     const price = product === "trial70" ? 70 : group.plans.trial.price;

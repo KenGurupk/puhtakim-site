@@ -241,8 +241,11 @@ test("trial products share eligibility; remaining sessions and credit come from 
   expect((await created.json()).amount).toBe(70);
   expect((await request.post(url,{data:{...input,product:"intro120",expectedTotal:120,idempotencyKey:randomUUID()}})).status()).toBe(409);
   expect((await request.post("/api/classes/dubnov-kids/checkout",{data:{...registration,plan:"trial"}})).status()).toBe(409);
-  const {trainingQuote}=await import("@/lib/training-price");
+  const {trainingQuote,occupiedTrainingPlaces}=await import("@/lib/training-price");
   const saved={...registration,checkoutReference:"initial",ticketType:"dubnov-kids",status:"pending_payment"} as unknown as import("@/lib/checkout-intents").CheckoutIntent;
+  const purchase={...saved,registrationId:"initial",trainingProduct:"single" as const,status:"paid" as const,classMonth:"2026-10"};
+  expect(occupiedTrainingPlaces([purchase,purchase],"2026-10")).toBe(1);
+  expect(occupiedTrainingPlaces([purchase],"2026-09")).toBe(0);
   const dates=["2026-10-07","2026-10-14","2026-10-21","2026-10-28"];
   expect(trainingQuote("prorated","2026-10",1,saved,[],"2026-10-10",dates).total).toBe(240);
   expect(trainingQuote("prorated","2026-10",1,saved,[{...saved,classMonth:"2026-10",classPlan:"trial",price:120,status:"paid"}],"2026-10-10",dates).total).toBe(120);
